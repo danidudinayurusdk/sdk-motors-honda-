@@ -1,0 +1,612 @@
+
+# ============================================
+# CUSTOMER.HTML - Customer Dashboard
+# ============================================
+customer_html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - S.D.K Motors</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .next-service-alert {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border-left: 5px solid #ffc107;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .next-service-alert.urgent {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-left-color: #dc3545;
+        }
+        .next-service-icon {
+            font-size: 2.5rem;
+        }
+        .next-service-info h3 {
+            color: #856404;
+            margin-bottom: 0.25rem;
+        }
+        .next-service-info.urgent h3 {
+            color: #721c24;
+        }
+        .next-service-info p {
+            color: #856404;
+            font-size: 0.95rem;
+        }
+        .next-service-km {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--honda-red);
+            margin-left: auto;
+        }
+        .service-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        .service-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, var(--honda-red), var(--honda-dark-red));
+            border-radius: 3px;
+        }
+        .timeline-item {
+            position: relative;
+            padding: 1.5rem;
+            background: white;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .timeline-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-lg);
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 1.75rem;
+            width: 16px;
+            height: 16px;
+            background: var(--honda-red);
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px var(--honda-red);
+        }
+        .timeline-date {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+        .timeline-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--honda-black);
+            margin-bottom: 0.5rem;
+        }
+        .timeline-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+        .timeline-detail {
+            background: var(--honda-gray);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        .timeline-detail label {
+            display: block;
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 0.15rem;
+        }
+        .timeline-detail span {
+            font-weight: 600;
+            color: var(--honda-dark);
+        }
+        .bike-card {
+            background: linear-gradient(135deg, var(--honda-black) 0%, var(--honda-dark) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        .bike-icon {
+            font-size: 4rem;
+        }
+        .bike-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .bike-info p {
+            opacity: 0.8;
+            margin-bottom: 0.25rem;
+        }
+        .bike-stat {
+            margin-left: auto;
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+        }
+        .bike-stat-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--honda-red);
+        }
+        .bike-stat-label {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        .no-services {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        .no-services-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        @media (max-width: 768px) {
+            .next-service-km { margin-left: 0; width: 100%; text-align: left; margin-top: 0.5rem; }
+            .bike-stat { margin-left: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🏍️</div>
+            S.D.K MOTORS
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">🏠 Home</a></li>
+            <li><a href="parts.html">📦 Parts Catalog</a></li>
+            <li><a href="#" onclick="logout()">🚪 Logout</a></li>
+        </ul>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+    </nav>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>👤 My Account</h3>
+                <p id="customerName">Loading...</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" onclick="showSection('overview'); return false;">📊 Overview</a></li>
+                <li><a href="#" onclick="showSection('services'); return false;">🔧 Service History</a></li>
+                <li><a href="#" onclick="showSection('details'); return false;">📋 My Details</a></li>
+                <li><a href="parts.html">📦 Parts Catalog</a></li>
+                <li><a href="index.html">🏠 Back to Website</a></li>
+                <li><a href="#" onclick="logout(); return false;">🚪 Logout</a></li>
+            </ul>
+        </aside>
+
+        <button class="sidebar-toggle" onclick="toggleMobileMenu()" style="display:none;">☰</button>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <div id="section-overview" class="content-section">
+                <div class="page-header">
+                    <h1>📊 My Dashboard</h1>
+                    <span id="currentDate" style="color: #888;"></span>
+                </div>
+
+                <!-- Bike Info Card -->
+                <div class="bike-card" id="bikeCard">
+                    <div class="bike-icon">🏍️</div>
+                    <div class="bike-info">
+                        <h3 id="bikeModel">Loading...</h3>
+                        <p id="bikeNumber">Loading...</p>
+                        <p id="bikeYear">Loading...</p>
+                    </div>
+                    <div class="bike-stat">
+                        <div class="bike-stat-value" id="currentKM">0</div>
+                        <div class="bike-stat-label">Current KM</div>
+                    </div>
+                </div>
+
+                <!-- Next Service Alert -->
+                <div class="next-service-alert" id="nextServiceAlert">
+                    <div class="next-service-icon">⏰</div>
+                    <div class="next-service-info" id="nextServiceInfo">
+                        <h3>Next Service Due</h3>
+                        <p>Based on your last service record</p>
+                    </div>
+                    <div class="next-service-km" id="nextServiceKM">0 KM</div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-icon red">🔧</div>
+                        <div class="stat-card-info">
+                            <h4>Total Services</h4>
+                            <p id="totalServices">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon green">💰</div>
+                        <div class="stat-card-info">
+                            <h4>Total Spent</h4>
+                            <p id="totalSpent">Rs. 0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon blue">📅</div>
+                        <div class="stat-card-info">
+                            <h4>Last Service</h4>
+                            <p id="lastServiceDate">-</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon orange">🛣️</div>
+                        <div class="stat-card-info">
+                            <h4>KM Since Last</h4>
+                            <p id="kmSinceLast">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Services Preview -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>📋 Recent Services</h3>
+                        <button class="btn btn-primary btn-sm" onclick="showSection('services')">View All</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Service Type</th>
+                                <th>KM Reading</th>
+                                <th>Next Service KM</th>
+                                <th>Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentServicesPreview"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Service History Section -->
+            <div id="section-services" class="content-section" style="display:none;">
+                <div class="page-header">
+                    <h1>🔧 Service History</h1>
+                </div>
+                
+                <div id="serviceTimeline">
+                    <!-- Dynamic timeline -->
+                </div>
+            </div>
+
+            <!-- My Details Section -->
+            <div id="section-details" class="content-section" style="display:none;">
+                <div class="page-header">
+                    <h1>📋 My Details</h1>
+                </div>
+                
+                <div class="profile-card">
+                    <div class="profile-avatar" id="profileAvatar">👤</div>
+                    <div class="profile-info">
+                        <h3 id="profileName">Loading...</h3>
+                        <p id="profileEmail">Loading...</p>
+                        <p id="profilePhone">Loading...</p>
+                        <p id="profileAddress">Loading...</p>
+                        <span class="role-badge role-customer">Customer</span>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>🏍️ Motorcycle Information</h3>
+                    </div>
+                    <div style="padding: 1.5rem;">
+                        <div class="info-grid" id="bikeInfoGrid">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>📞 Contact Information</h3>
+                    </div>
+                    <div style="padding: 1.5rem;">
+                        <div class="info-grid" id="contactInfoGrid">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- View Service Detail Modal -->
+    <div class="modal-overlay" id="viewServiceModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>📋 Service Record Details</h3>
+                <button class="modal-close" onclick="closeModal('viewServiceModal')">✕</button>
+            </div>
+            <div class="modal-body" id="viewServiceContent">
+                <!-- Dynamic -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" onclick="closeModal('viewServiceModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Auth Check
+        const currentUser = SDKApp.checkAuth('customer');
+        if (!currentUser) {
+            throw new Error('Not authenticated');
+        }
+
+        document.getElementById('customerName').textContent = currentUser.name;
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { 
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+        });
+
+        // Section Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+            document.getElementById('section-' + sectionId).style.display = 'block';
+            
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('sidebar').classList.remove('active');
+            
+            if (sectionId === 'overview') loadOverview();
+            if (sectionId === 'services') loadServiceHistory();
+            if (sectionId === 'details') loadDetails();
+        }
+
+        // Load Overview
+        function loadOverview() {
+            const services = SDKApp.getStorage(SDKApp.STORAGE_KEYS.SERVICES)
+                .filter(s => s.customerId === currentUser.id)
+                .sort((a, b) => new Date(b.serviceDate) - new Date(a.serviceDate));
+            
+            // Bike info
+            document.getElementById('bikeModel').textContent = currentUser.bikeModel || 'Not specified';
+            document.getElementById('bikeNumber').textContent = currentUser.bikeNumber || 'Not specified';
+            document.getElementById('bikeYear').textContent = currentUser.bikeYear ? `Year: ${currentUser.bikeYear}` : '';
+            document.getElementById('currentKM').textContent = (currentUser.currentKM || 0).toLocaleString();
+            
+            // Next service
+            const lastService = services[0];
+            if (lastService) {
+                const nextKM = lastService.nextServiceKM;
+                const kmRemaining = nextKM - (currentUser.currentKM || 0);
+                
+                document.getElementById('nextServiceKM').textContent = nextKM.toLocaleString() + ' KM';
+                
+                const alertEl = document.getElementById('nextServiceAlert');
+                const infoEl = document.getElementById('nextServiceInfo');
+                
+                if (kmRemaining <= 0) {
+                    alertEl.classList.add('urgent');
+                    infoEl.classList.add('urgent');
+                    infoEl.querySelector('h3').textContent = '⚠️ Service Overdue!';
+                    infoEl.querySelector('p').textContent = `You are ${Math.abs(kmRemaining).toLocaleString()} KM past due. Please schedule a service.`;
+                } else if (kmRemaining <= 500) {
+                    alertEl.classList.add('urgent');
+                    infoEl.classList.add('urgent');
+                    infoEl.querySelector('h3').textContent = '⚠️ Service Due Soon';
+                    infoEl.querySelector('p').textContent = `Only ${kmRemaining.toLocaleString()} KM remaining. Book your service soon.`;
+                } else {
+                    infoEl.querySelector('h3').textContent = 'Next Service Due';
+                    infoEl.querySelector('p').textContent = `${kmRemaining.toLocaleString()} KM to go. Keep riding!`;
+                }
+            } else {
+                document.getElementById('nextServiceKM').textContent = '-';
+                document.getElementById('nextServiceInfo').querySelector('h3').textContent = 'No Service Records';
+                document.getElementById('nextServiceInfo').querySelector('p').textContent = 'Visit S.D.K Motors for your first service.';
+            }
+            
+            // Stats
+            const totalCost = services.reduce((sum, s) => sum + (parseFloat(s.totalCost) || 0), 0);
+            document.getElementById('totalServices').textContent = services.length;
+            document.getElementById('totalSpent').textContent = SDKApp.formatCurrency(totalCost);
+            document.getElementById('lastServiceDate').textContent = lastService ? SDKApp.formatDate(lastService.serviceDate) : 'No services yet';
+            
+            if (lastService && currentUser.currentKM) {
+                const kmSince = currentUser.currentKM - lastService.currentKM;
+                document.getElementById('kmSinceLast').textContent = kmSince.toLocaleString() + ' KM';
+            } else {
+                document.getElementById('kmSinceLast').textContent = '-';
+            }
+            
+            // Recent services preview
+            const recent = services.slice(0, 5);
+            const tbody = document.getElementById('recentServicesPreview');
+            tbody.innerHTML = recent.map(s => `
+                <tr style="cursor: pointer;" onclick="viewServiceDetail('${s.id}')">
+                    <td>${SDKApp.formatDate(s.serviceDate)}</td>
+                    <td>${s.serviceType}</td>
+                    <td>${s.currentKM.toLocaleString()}</td>
+                    <td style="color: var(--honda-red); font-weight: 600;">${s.nextServiceKM.toLocaleString()}</td>
+                    <td>${SDKApp.formatCurrency(s.totalCost)}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="5" class="empty-state">No service records yet</td></tr>';
+        }
+
+        // Load Service History
+        function loadServiceHistory() {
+            const services = SDKApp.getStorage(SDKApp.STORAGE_KEYS.SERVICES)
+                .filter(s => s.customerId === currentUser.id)
+                .sort((a, b) => new Date(b.serviceDate) - new Date(a.serviceDate));
+            
+            const container = document.getElementById('serviceTimeline');
+            
+            if (services.length === 0) {
+                container.innerHTML = `
+                    <div class="no-services">
+                        <div class="no-services-icon">🔧</div>
+                        <h3>No Service Records Yet</h3>
+                        <p>Your service history will appear here after your first visit to S.D.K Motors.</p>
+                        <a href="tel:0771514565" class="btn btn-primary" style="margin-top: 1rem;">📞 Call to Book Service</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '<div class="service-timeline">' + services.map((s, idx) => {
+                const partsList = s.partsUsed && s.partsUsed.length > 0
+                    ? s.partsUsed.map(p => `${p.partName} (x${p.quantity})`).join(', ')
+                    : 'No parts used';
+                
+                return `
+                    <div class="timeline-item" style="animation: fadeIn 0.5s ease ${idx * 0.1}s both;">
+                        <div class="timeline-date">${SDKApp.formatDate(s.serviceDate)}</div>
+                        <div class="timeline-title">${s.serviceType}</div>
+                        <p style="color: #666; font-size: 0.9rem;">${s.technicianNotes || 'Service completed successfully.'}</p>
+                        <div class="timeline-details">
+                            <div class="timeline-detail">
+                                <label>Current KM</label>
+                                <span>${s.currentKM.toLocaleString()}</span>
+                            </div>
+                            <div class="timeline-detail">
+                                <label>Next Service</label>
+                                <span style="color: var(--honda-red);">${s.nextServiceKM.toLocaleString()}</span>
+                            </div>
+                            <div class="timeline-detail">
+                                <label>Technician</label>
+                                <span>${s.technician || '-'}</span>
+                            </div>
+                            <div class="timeline-detail">
+                                <label>Cost</label>
+                                <span>${SDKApp.formatCurrency(s.totalCost)}</span>
+                            </div>
+                            <div class="timeline-detail" style="grid-column: 1 / -1;">
+                                <label>Parts Used</label>
+                                <span>${partsList}</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" style="margin-top: 1rem;" onclick="viewServiceDetail('${s.id}')">View Full Details</button>
+                    </div>
+                `;
+            }).join('') + '</div>';
+        }
+
+        // View Service Detail
+        function viewServiceDetail(id) {
+            const services = SDKApp.getStorage(SDKApp.STORAGE_KEYS.SERVICES);
+            const service = services.find(s => s.id === id);
+            if (!service) return;
+            
+            const partsHtml = service.partsUsed && service.partsUsed.length > 0
+                ? `<table class="data-table" style="margin-top: 0.5rem;"><thead><tr><th>Part</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${service.partsUsed.map(p => `
+                    <tr><td>${p.partName}</td><td>${p.quantity}</td><td>${SDKApp.formatCurrency(p.price)}</td><td>${SDKApp.formatCurrency(p.price * p.quantity)}</td></tr>
+                `).join('')}</tbody></table>`
+                : '<p style="color: #888;">No parts used</p>';
+            
+            document.getElementById('viewServiceContent').innerHTML = `
+                <div class="service-detail-view">
+                    <h4>📝 Service Information</h4>
+                    <div class="detail-row"><span class="detail-label">Service Date:</span><span class="detail-value">${SDKApp.formatDate(service.serviceDate)}</span></div>
+                    <div class="detail-row"><span class="detail-label">Service Type:</span><span class="detail-value">${service.serviceType}</span></div>
+                    <div class="detail-row"><span class="detail-label">Technician:</span><span class="detail-value">${service.technician || '-'}</span></div>
+                </div>
+                <div class="service-detail-view">
+                    <h4>📊 Kilometer Readings</h4>
+                    <div class="detail-row"><span class="detail-label">Current KM:</span><span class="detail-value">${service.currentKM.toLocaleString()}</span></div>
+                    <div class="detail-row"><span class="detail-label">Next Service KM:</span><span class="detail-value" style="color: var(--honda-red); font-weight: 800;">${service.nextServiceKM.toLocaleString()}</span></div>
+                </div>
+                <div class="service-detail-view">
+                    <h4>🔧 Service Details</h4>
+                    <div class="detail-row"><span class="detail-label">Oil Change:</span><span class="detail-value">${service.oilChange || '-'}</span></div>
+                    <div class="detail-row"><span class="detail-label">Oil Filter:</span><span class="detail-value">${service.oilFilter || '-'}</span></div>
+                    <div class="detail-row"><span class="detail-label">Air Filter:</span><span class="detail-value">${service.airFilter || '-'}</span></div>
+                    <div class="detail-row"><span class="detail-label">Spark Plug:</span><span class="detail-value">${service.sparkPlug || '-'}</span></div>
+                    <div class="detail-row"><span class="detail-label">Chain Lube:</span><span class="detail-value">${service.chainLube || '-'}</span></div>
+                    <div class="detail-row"><span class="detail-label">Brake Check:</span><span class="detail-value">${service.brakeCheck || '-'}</span></div>
+                </div>
+                <div class="service-detail-view">
+                    <h4>📦 Parts Used</h4>
+                    ${partsHtml}
+                </div>
+                <div class="service-detail-view">
+                    <h4>💰 Cost Summary</h4>
+                    <div class="detail-row"><span class="detail-label">Total Cost:</span><span class="detail-value" style="color: var(--honda-red); font-size: 1.2rem; font-weight: 800;">${SDKApp.formatCurrency(service.totalCost)}</span></div>
+                </div>
+                ${service.technicianNotes ? `
+                <div class="service-detail-view">
+                    <h4>📝 Technician Notes</h4>
+                    <p style="color: #555; line-height: 1.7;">${service.technicianNotes}</p>
+                </div>
+                ` : ''}
+            `;
+            
+            openModal('viewServiceModal');
+        }
+
+        // Load Details
+        function loadDetails() {
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email || 'No email provided';
+            document.getElementById('profilePhone').textContent = currentUser.phone || 'No phone provided';
+            document.getElementById('profileAddress').textContent = currentUser.address || 'No address provided';
+            document.getElementById('profileAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            document.getElementById('bikeInfoGrid').innerHTML = `
+                <div class="info-item"><label>Bike Model</label><p>${currentUser.bikeModel || 'Not specified'}</p></div>
+                <div class="info-item"><label>Bike Number</label><p>${currentUser.bikeNumber || 'Not specified'}</p></div>
+                <div class="info-item"><label>Year</label><p>${currentUser.bikeYear || 'Not specified'}</p></div>
+                <div class="info-item"><label>Current KM</label><p>${(currentUser.currentKM || 0).toLocaleString()}</p></div>
+            `;
+            
+            document.getElementById('contactInfoGrid').innerHTML = `
+                <div class="info-item"><label>Full Name</label><p>${currentUser.name}</p></div>
+                <div class="info-item"><label>Phone</label><p>${currentUser.phone || 'Not provided'}</p></div>
+                <div class="info-item"><label>Email</label><p>${currentUser.email || 'Not provided'}</p></div>
+                <div class="info-item"><label>Address</label><p>${currentUser.address || 'Not provided'}</p></div>
+            `;
+        }
+
+        // Logout
+        function logout() {
+            SDKApp.logout();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOverview();
+        });
+    </script>
+</body>
+</html>
+"""
+
+with open(f"{output_dir}/customer.html", "w", encoding="utf-8") as f:
+    f.write(customer_html)
+
+print("✅ customer.html created")

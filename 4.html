@@ -1,0 +1,193 @@
+
+# ============================================
+# LOGIN.HTML - Login Page
+# ============================================
+login_html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - S.D.K Motors</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .login-page {
+            background: linear-gradient(135deg, #1a1a1a 0%, #4a0000 50%, #1a1a1a 100%);
+            position: relative;
+        }
+        .login-page::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.05)"/><circle cx="80" cy="40" r="1.5" fill="rgba(255,255,255,0.03)"/><circle cx="40" cy="80" r="1" fill="rgba(255,255,255,0.04)"/></svg>');
+            background-size: 200px 200px;
+        }
+        .back-link {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        .back-link:hover {
+            color: var(--honda-red);
+        }
+        .login-logo {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        .role-select {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .role-option {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .role-option:hover {
+            border-color: var(--honda-red);
+        }
+        .role-option.selected {
+            border-color: var(--honda-red);
+            background: rgba(204,0,0,0.05);
+        }
+        .role-option i {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        .role-option span {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .demo-credentials {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--honda-gray);
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+        }
+        .demo-credentials h4 {
+            margin-bottom: 0.5rem;
+            color: var(--honda-red);
+        }
+        .demo-credentials p {
+            margin: 0.25rem 0;
+            color: #666;
+        }
+        .demo-credentials code {
+            background: white;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--honda-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-page">
+        <a href="index.html" class="back-link">← Back to Home</a>
+        
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-logo">🏍️</div>
+                <h2>S.D.K Motors</h2>
+                <p>Customer & Admin Portal</p>
+            </div>
+            
+            <div class="login-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Login As</label>
+                        <div class="role-select">
+                            <div class="role-option selected" data-role="customer" onclick="selectRole(this)">
+                                👤
+                                <span>Customer</span>
+                            </div>
+                            <div class="role-option" data-role="admin" onclick="selectRole(this)">
+                                🔧
+                                <span>Admin</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="role" value="customer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" class="form-control" placeholder="Enter your username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        🔐 Login
+                    </button>
+                </form>
+                
+                <div class="demo-credentials">
+                    <h4>📝 Demo Credentials</h4>
+                    <p><strong>Admin:</strong> <code>admin</code> / <code>admin123</code></p>
+                    <p><strong>Customer 1:</strong> <code>customer1</code> / <code>pass123</code></p>
+                    <p><strong>Customer 2:</strong> <code>customer2</code> / <code>pass123</code></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        function selectRole(element) {
+            document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('role').value = element.dataset.role;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            
+            const result = SDKApp.login(username, password, role);
+            
+            if (result.success) {
+                SDKApp.showNotification('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = role === 'admin' ? 'admin.html' : 'customer.html';
+                }, 1000);
+            } else {
+                SDKApp.showNotification(result.message, 'error');
+            }
+        });
+
+        // Check if already logged in
+        const user = SDKApp.getCurrentUser();
+        if (user) {
+            window.location.href = user.role === 'admin' ? 'admin.html' : 'customer.html';
+        }
+    </script>
+</body>
+</html>
+"""
+
+with open(f"{output_dir}/login.html", "w", encoding="utf-8") as f:
+    f.write(login_html)
+
+print("✅ login.html created")

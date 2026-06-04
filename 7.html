@@ -1,0 +1,393 @@
+
+# ============================================
+# PARTS.HTML - Spare Parts Catalog (Public/Customer View)
+# ============================================
+parts_html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spare Parts Catalog - S.D.K Motors</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .parts-hero {
+            background: linear-gradient(135deg, var(--honda-black) 0%, var(--honda-dark) 50%, #4a0000 100%);
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+            color: white;
+            margin-top: 70px;
+        }
+        .parts-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        .parts-hero p {
+            color: var(--honda-silver);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .search-filter-bar {
+            background: white;
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 70px;
+            z-index: 100;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .search-filter-bar input {
+            padding: 0.875rem 1rem 0.875rem 2.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            min-width: 300px;
+            transition: var(--transition);
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23666" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>') no-repeat 0.75rem center;
+        }
+        .search-filter-bar input:focus {
+            outline: none;
+            border-color: var(--honda-red);
+            min-width: 350px;
+        }
+        .filter-select {
+            padding: 0.875rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            cursor: pointer;
+            min-width: 180px;
+        }
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--honda-red);
+        }
+        .parts-count {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        .parts-section {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .part-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: none;
+            position: relative;
+        }
+        .part-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+        .part-card .part-image {
+            height: 200px;
+            background: linear-gradient(135deg, var(--honda-gray), #e8e8e8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .part-card .part-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        .part-card:hover .part-image img {
+            transform: scale(1.05);
+        }
+        .part-card .part-image .placeholder-icon {
+            font-size: 4rem;
+            opacity: 0.3;
+        }
+        .stock-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stock-badge.in-stock { background: #d4edda; color: #155724; }
+        .stock-badge.low-stock { background: #fff3cd; color: #856404; }
+        .stock-badge.out-stock { background: #f8d7da; color: #721c24; }
+        .part-info {
+            padding: 1.5rem;
+        }
+        .part-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--honda-black);
+        }
+        .part-number {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #888;
+            background: var(--honda-gray);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+        .part-bikes {
+            font-size: 0.85rem;
+            color: var(--honda-red);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .part-desc {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            min-height: 40px;
+        }
+        .part-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+        .part-price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--honda-black);
+        }
+        .part-stock-text {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .part-stock-text.in-stock { color: var(--success); }
+        .part-stock-text.low-stock { color: var(--warning); }
+        .part-stock-text.out-stock { color: var(--danger); }
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            grid-column: 1 / -1;
+        }
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        .no-results h3 {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .no-results p {
+            color: #999;
+        }
+        .parts-grid-custom {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .parts-hero h1 { font-size: 1.75rem; }
+            .search-filter-bar { padding: 1rem; }
+            .search-filter-bar input { min-width: 100%; }
+            .filter-select { min-width: 100%; }
+            .parts-grid-custom { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <div class="logo-icon">🏍️</div>
+            S.D.K MOTORS
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">🏠 Home</a></li>
+            <li><a href="parts.html" style="color: var(--honda-red);">📦 Parts</a></li>
+            <li><a href="login.html">🔐 Login</a></li>
+        </ul>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+    </nav>
+
+    <!-- Hero -->
+    <div class="parts-hero">
+        <h1>📦 Genuine Spare Parts</h1>
+        <p>Quality Honda genuine and compatible spare parts for your motorcycle. All parts are tested and guaranteed for performance.</p>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="search-filter-bar">
+        <input type="text" id="partsSearch" placeholder="Search parts by name, number, or bike model...">
+        <select class="filter-select" id="stockFilter" onchange="filterParts()">
+            <option value="all">All Stock Status</option>
+            <option value="in">In Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
+        </select>
+        <select class="filter-select" id="sortFilter" onchange="filterParts()">
+            <option value="newest">Newest First</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="name">Name: A-Z</option>
+        </select>
+        <span class="parts-count" id="partsCount">Loading...</span>
+    </div>
+
+    <!-- Parts Grid -->
+    <section class="parts-section">
+        <div class="parts-grid-custom" id="partsGrid">
+            <!-- Dynamic -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-brand">🏍️ S.D.K MOTORS</div>
+        <p>No. 161/B, Lower Hanwella Area, Hanwella | 📞 077 151 4565 | 💬 075 362 3400</p>
+        <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;">© 2025 S.D.K Motors. Genuine Honda Parts & Service.</p>
+    </footer>
+
+    <!-- Floating Buttons -->
+    <div class="floating-buttons">
+        <a href="https://wa.me/94753623400" class="floating-btn whatsapp" target="_blank">
+            💬
+            <span class="tooltip">WhatsApp Chat</span>
+        </a>
+        <a href="tel:0771514565" class="floating-btn call">
+            📞
+            <span class="tooltip">Call Now</span>
+        </a>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let allParts = [];
+
+        function loadParts() {
+            allParts = SDKApp.getStorage(SDKApp.STORAGE_KEYS.PARTS);
+            filterParts();
+        }
+
+        function filterParts() {
+            const searchQuery = document.getElementById('partsSearch').value.toLowerCase();
+            const stockFilter = document.getElementById('stockFilter').value;
+            const sortFilter = document.getElementById('sortFilter').value;
+            
+            let filtered = allParts.filter(p => {
+                const matchesSearch = !searchQuery || 
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    p.partNumber.toLowerCase().includes(searchQuery) ||
+                    (p.compatibleBikes && p.compatibleBikes.toLowerCase().includes(searchQuery)) ||
+                    (p.description && p.description.toLowerCase().includes(searchQuery));
+                
+                let matchesStock = true;
+                if (stockFilter === 'in') matchesStock = p.stock > 5;
+                else if (stockFilter === 'low') matchesStock = p.stock > 0 && p.stock <= 5;
+                else if (stockFilter === 'out') matchesStock = p.stock <= 0;
+                
+                return matchesSearch && matchesStock;
+            });
+            
+            // Sort
+            if (sortFilter === 'price-low') filtered.sort((a, b) => a.price - b.price);
+            else if (sortFilter === 'price-high') filtered.sort((a, b) => b.price - a.price);
+            else if (sortFilter === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name));
+            else filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            document.getElementById('partsCount').textContent = `${filtered.length} part${filtered.length !== 1 ? 's' : ''} found`;
+            
+            const grid = document.getElementById('partsGrid');
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">🔍</div>
+                        <h3>No parts found</h3>
+                        <p>Try adjusting your search or filters</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = filtered.map((part, idx) => {
+                let stockClass = 'in-stock';
+                let stockText = 'In Stock';
+                let stockBadgeClass = 'in-stock';
+                
+                if (part.stock <= 0) {
+                    stockClass = 'out-stock';
+                    stockText = 'Out of Stock';
+                    stockBadgeClass = 'out-stock';
+                } else if (part.stock <= 5) {
+                    stockClass = 'low-stock';
+                    stockText = 'Low Stock';
+                    stockBadgeClass = 'low-stock';
+                }
+                
+                const imageHtml = part.imageUrl 
+                    ? `<img src="${part.imageUrl}" alt="${part.name}" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\\'placeholder-icon\\'>📦</span>';">`
+                    : '<span class="placeholder-icon">📦</span>';
+                
+                return `
+                    <div class="part-card" style="animation: fadeIn 0.4s ease ${idx * 0.05}s both;">
+                        <div class="part-image">
+                            ${imageHtml}
+                            <span class="stock-badge ${stockBadgeClass}">${stockText}</span>
+                        </div>
+                        <div class="part-info">
+                            <h4>${part.name}</h4>
+                            <span class="part-number">${part.partNumber}</span>
+                            <div class="part-bikes">🏍️ ${part.compatibleBikes || 'Universal'}</div>
+                            <p class="part-desc">${part.description || 'Genuine quality spare part for your Honda motorcycle.'}</p>
+                            <div class="part-footer">
+                                <span class="part-price">${SDKApp.formatCurrency(part.price)}</span>
+                                <span class="part-stock-text ${stockClass}">${part.stock} units available</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Search debounce
+        let searchTimeout;
+        document.getElementById('partsSearch').addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(filterParts, 300);
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            SDKApp.initDemoData();
+            loadParts();
+        });
+    </script>
+</body>
+</html>
+"""
+
+with open(f"{output_dir}/parts.html", "w", encoding="utf-8") as f:
+    f.write(parts_html)
+
+print("✅ parts.html created")
+
+# List all created files
+import os
+files = os.listdir(output_dir)
+print(f"\n📁 Files in {output_dir}:")
+for f in sorted(files):
+    size = os.path.getsize(os.path.join(output_dir, f))
+    print(f"   • {f} ({size:,} bytes)")

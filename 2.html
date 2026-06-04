@@ -1,0 +1,463 @@
+
+# ============================================
+# SHARED JAVASCRIPT (app.js)
+# ============================================
+js_content = """// S.D.K Motors - Main Application JavaScript
+// ============================================
+
+// Data Storage Keys
+const STORAGE_KEYS = {
+    USERS: 'sdk_users',
+    SERVICES: 'sdk_services',
+    PARTS: 'sdk_parts',
+    SESSION: 'sdk_session',
+    CUSTOMERS: 'sdk_customers'
+};
+
+// Initialize Demo Data
+function initDemoData() {
+    // Check if already initialized
+    if (localStorage.getItem(STORAGE_KEYS.USERS)) return;
+
+    // Default Admin
+    const users = [
+        {
+            id: 'admin_001',
+            username: 'admin',
+            password: 'admin123',
+            role: 'admin',
+            name: 'S.D.K Administrator',
+            email: 'admin@sdkmotors.com',
+            phone: '0771514565',
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'cust_001',
+            username: 'customer1',
+            password: 'pass123',
+            role: 'customer',
+            name: 'Kasun Perera',
+            email: 'kasun@email.com',
+            phone: '0712345678',
+            address: 'Colombo, Sri Lanka',
+            bikeModel: 'Honda CB Hornet 160R',
+            bikeNumber: 'WP-CAB-1234',
+            bikeYear: '2022',
+            currentKM: 12500,
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'cust_002',
+            username: 'customer2',
+            password: 'pass123',
+            role: 'customer',
+            name: 'Nimal Silva',
+            email: 'nimal@email.com',
+            phone: '0723456789',
+            address: 'Hanwella, Sri Lanka',
+            bikeModel: 'Honda Dio',
+            bikeNumber: 'WP-CBA-5678',
+            bikeYear: '2023',
+            currentKM: 8500,
+            createdAt: new Date().toISOString()
+        }
+    ];
+
+    // Demo Service Records
+    const services = [
+        {
+            id: 'srv_001',
+            customerId: 'cust_001',
+            customerName: 'Kasun Perera',
+            bikeModel: 'Honda CB Hornet 160R',
+            bikeNumber: 'WP-CAB-1234',
+            serviceDate: '2025-05-15',
+            currentKM: 12000,
+            nextServiceKM: 15000,
+            serviceType: 'Full Service',
+            oilChange: 'Honda 10W-30 Mineral Oil',
+            oilFilter: 'Changed',
+            airFilter: 'Cleaned',
+            sparkPlug: 'Checked',
+            chainLube: 'Done',
+            brakeCheck: 'Front & Rear Checked',
+            partsUsed: [
+                { partName: 'Engine Oil', quantity: 1, price: 3500 },
+                { partName: 'Oil Filter', quantity: 1, price: 450 }
+            ],
+            technicianNotes: 'Engine running smooth. Chain needs replacement soon.',
+            technician: 'Ranjith',
+            totalCost: 5200,
+            createdAt: '2025-05-15T10:00:00Z'
+        },
+        {
+            id: 'srv_002',
+            customerId: 'cust_001',
+            customerName: 'Kasun Perera',
+            bikeModel: 'Honda CB Hornet 160R',
+            bikeNumber: 'WP-CAB-1234',
+            serviceDate: '2025-02-10',
+            currentKM: 9000,
+            nextServiceKM: 12000,
+            serviceType: 'Regular Service',
+            oilChange: 'Honda 10W-30 Mineral Oil',
+            oilFilter: 'Changed',
+            airFilter: 'Replaced',
+            sparkPlug: 'Good',
+            chainLube: 'Done',
+            brakeCheck: 'OK',
+            partsUsed: [
+                { partName: 'Engine Oil', quantity: 1, price: 3500 },
+                { partName: 'Oil Filter', quantity: 1, price: 450 },
+                { partName: 'Air Filter', quantity: 1, price: 1200 }
+            ],
+            technicianNotes: 'Regular maintenance completed. Bike in good condition.',
+            technician: 'Sunil',
+            totalCost: 6150,
+            createdAt: '2025-02-10T10:00:00Z'
+        },
+        {
+            id: 'srv_003',
+            customerId: 'cust_002',
+            customerName: 'Nimal Silva',
+            bikeModel: 'Honda Dio',
+            bikeNumber: 'WP-CBA-5678',
+            serviceDate: '2025-04-20',
+            currentKM: 8000,
+            nextServiceKM: 11000,
+            serviceType: 'Regular Service',
+            oilChange: 'Honda Scooter Oil',
+            oilFilter: 'N/A',
+            airFilter: 'Cleaned',
+            sparkPlug: 'Replaced',
+            chainLube: 'N/A',
+            brakeCheck: 'Front Checked',
+            partsUsed: [
+                { partName: 'Scooter Oil', quantity: 1, price: 2800 },
+                { partName: 'Spark Plug', quantity: 1, price: 650 }
+            ],
+            technicianNotes: 'Scooter running well. Spark plug replaced due to carbon buildup.',
+            technician: 'Ranjith',
+            totalCost: 4450,
+            createdAt: '2025-04-20T10:00:00Z'
+        }
+    ];
+
+    // Demo Parts
+    const parts = [
+        {
+            id: 'part_001',
+            name: 'Honda Engine Oil 10W-30',
+            partNumber: 'HND-ENG-10W30-1L',
+            compatibleBikes: 'CB Hornet 160R, CB Shine, Unicorn',
+            price: 3500,
+            stock: 25,
+            description: 'Genuine Honda mineral engine oil. 1 liter pack.',
+            imageUrl: 'https://via.placeholder.com/300x200/CC0000/FFFFFF?text=Engine+Oil',
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'part_002',
+            name: 'Oil Filter',
+            partNumber: 'HND-OF-001',
+            compatibleBikes: 'CB Hornet 160R, CB Shine SP, Trigger',
+            price: 450,
+            stock: 40,
+            description: 'Genuine Honda oil filter for 150-160cc engines.',
+            imageUrl: 'https://via.placeholder.com/300x200/333333/FFFFFF?text=Oil+Filter',
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'part_003',
+            name: 'Air Filter Element',
+            partNumber: 'HND-AF-HNT',
+            compatibleBikes: 'CB Hornet 160R',
+            price: 1200,
+            stock: 15,
+            description: 'High-quality air filter element for optimal engine performance.',
+            imageUrl: 'https://via.placeholder.com/300x200/CC0000/FFFFFF?text=Air+Filter',
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'part_004',
+            name: 'Brake Pad Front',
+            partNumber: 'HND-BP-F-160',
+            compatibleBikes: 'CB Hornet 160R, X-Blade',
+            price: 1800,
+            stock: 8,
+            description: 'Front disc brake pads. High friction compound for better stopping.',
+            imageUrl: 'https://via.placeholder.com/300x200/333333/FFFFFF?text=Brake+Pad',
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'part_005',
+            name: 'Chain & Sprocket Kit',
+            partNumber: 'HND-CSK-160',
+            compatibleBikes: 'CB Hornet 160R, CB Unicorn 160',
+            price: 8500,
+            stock: 5,
+            description: 'Complete chain and sprocket kit. Heavy duty O-ring chain.',
+            imageUrl: 'https://via.placeholder.com/300x200/CC0000/FFFFFF?text=Chain+Kit',
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'part_006',
+            name: 'Spark Plug (NGK)',
+            partNumber: 'NGK-CPR8EA-9',
+            compatibleBikes: 'CB Hornet 160R, Dio, Activa',
+            price: 650,
+            stock: 30,
+            description: 'NGK iridium spark plug for better ignition and fuel efficiency.',
+            imageUrl: 'https://via.placeholder.com/300x200/333333/FFFFFF?text=Spark+Plug',
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'part_007',
+            name: 'Honda Scooter Oil',
+            partNumber: 'HND-SCO-10W30',
+            compatibleBikes: 'Dio, Activa, Grazia',
+            price: 2800,
+            stock: 20,
+            description: 'Special formulation for Honda scooters. 800ml pack.',
+            imageUrl: 'https://via.placeholder.com/300x200/CC0000/FFFFFF?text=Scooter+Oil',
+            createdAt: new Date().toISOString()
+        },
+        {
+            id: 'part_008',
+            name: 'Clutch Plate Set',
+            partNumber: 'HND-CP-160',
+            compatibleBikes: 'CB Hornet 160R, X-Blade',
+            price: 4200,
+            stock: 3,
+            description: 'Complete clutch plate and friction plate set.',
+            imageUrl: 'https://via.placeholder.com/300x200/333333/FFFFFF?text=Clutch+Plate',
+            createdAt: new Date().toISOString()
+        }
+    ];
+
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
+    localStorage.setItem(STORAGE_KEYS.PARTS, JSON.stringify(parts));
+}
+
+// Utility Functions
+function generateId(prefix) {
+    return prefix + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+}
+
+function getStorage(key) {
+    const data = localStorage.getItem(key);
+    return data ? JSON.parse(data) : [];
+}
+
+function setStorage(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '-';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatCurrency(amount) {
+    return 'Rs. ' + parseFloat(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calculateNextService(currentKM) {
+    return parseInt(currentKM) + 3000;
+}
+
+// Notification System
+function showNotification(message, type = 'success', duration = 3000) {
+    // Remove existing notifications
+    const existing = document.querySelector('.notification');
+    if (existing) existing.remove();
+
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    
+    const icons = {
+        success: '✅',
+        error: '❌',
+        info: 'ℹ️',
+        warning: '⚠️'
+    };
+    
+    notification.innerHTML = `${icons[type] || '✅'} ${message}`;
+    document.body.appendChild(notification);
+
+    // Trigger animation
+    requestAnimationFrame(() => {
+        notification.classList.add('show');
+    });
+
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, duration);
+}
+
+// Auth Functions
+function getCurrentUser() {
+    const session = localStorage.getItem(STORAGE_KEYS.SESSION);
+    if (!session) return null;
+    
+    try {
+        const sessionData = JSON.parse(session);
+        const users = getStorage(STORAGE_KEYS.USERS);
+        return users.find(u => u.id === sessionData.userId) || null;
+    } catch {
+        return null;
+    }
+}
+
+function login(username, password, role) {
+    const users = getStorage(STORAGE_KEYS.USERS);
+    const user = users.find(u => 
+        u.username === username && 
+        u.password === password && 
+        u.role === role
+    );
+    
+    if (user) {
+        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({
+            userId: user.id,
+            role: user.role,
+            loginTime: new Date().toISOString()
+        }));
+        return { success: true, user };
+    }
+    
+    return { success: false, message: 'Invalid username, password, or role' };
+}
+
+function logout() {
+    localStorage.removeItem(STORAGE_KEYS.SESSION);
+    window.location.href = 'login.html';
+}
+
+function checkAuth(requiredRole) {
+    const user = getCurrentUser();
+    if (!user) {
+        window.location.href = 'login.html';
+        return false;
+    }
+    
+    if (requiredRole && user.role !== requiredRole) {
+        showNotification('Access denied. Insufficient permissions.', 'error');
+        setTimeout(() => {
+            window.location.href = user.role === 'admin' ? 'admin.html' : 'customer.html';
+        }, 1500);
+        return false;
+    }
+    
+    return user;
+}
+
+// Mobile Menu Toggle
+function toggleMobileMenu() {
+    const navLinks = document.querySelector('.nav-links');
+    const sidebar = document.querySelector('.sidebar');
+    
+    if (navLinks) navLinks.classList.toggle('active');
+    if (sidebar) sidebar.classList.toggle('active');
+}
+
+// Modal Functions
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// Tab Functions
+function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.toggle('active', content.id === 'tab-' + tabName);
+    });
+}
+
+// Search Function
+function setupSearch(inputId, tableSelector, searchColumns) {
+    const searchInput = document.getElementById(inputId);
+    if (!searchInput) return;
+    
+    searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll(tableSelector + ' tbody tr');
+        
+        rows.forEach(row => {
+            let match = false;
+            searchColumns.forEach(col => {
+                const cell = row.querySelector(`[data-col="${col}"]`);
+                if (cell && cell.textContent.toLowerCase().includes(query)) {
+                    match = true;
+                }
+            });
+            row.style.display = match ? '' : 'none';
+        });
+    });
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    initDemoData();
+    
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+    
+    // Close modal on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.active').forEach(modal => {
+                modal.classList.remove('active');
+            });
+            document.body.style.overflow = '';
+        }
+    });
+});
+
+// Export for use in other scripts
+window.SDKApp = {
+    STORAGE_KEYS,
+    generateId,
+    getStorage,
+    setStorage,
+    formatDate,
+    formatCurrency,
+    calculateNextService,
+    showNotification,
+    getCurrentUser,
+    login,
+    logout,
+    checkAuth,
+    toggleMobileMenu,
+    openModal,
+    closeModal,
+    switchTab,
+    setupSearch,
+    initDemoData
+};
+"""
+
+with open(f"{output_dir}/app.js", "w", encoding="utf-8") as f:
+    f.write(js_content)
+
+print("✅ app.js created")
